@@ -1,6 +1,8 @@
 .venv/
+.env
 .opencode/
 __pycache__/
 *.pyc
+*.py[cod]
 .DS_Store
 AGENTS.md
