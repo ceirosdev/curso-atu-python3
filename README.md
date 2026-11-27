@@ -10,6 +10,8 @@ El código fuente se encuentra en la carpeta `src/` y está organizado por temas
 - **condicionales**: Ejercicios sobre lógica de control y toma de decisiones (`if`, `elif`, `else`).
 - **diccionarios**: Ejercicios sobre almacenar parejas clave y valor (`dict()`).
 - **ejercicios_con_docker**: Ejecuciones de contenedores y persistencia en volúmenes.
+    - **ejercicios_de_bases_de_datos**: Ejercicios que demuestran aspectos avanzados sobre bases de datos.
+        - **tecnosoluciones**: Ejercicio ficticio sobre una empresa que brinda servicios informáticos. Se explica la creación de su base de datos y se representan los modelos Entidad Relación en la notación de `Chen`.
     - **postgre_sql_pg_admin**: Conexión a una base de datos por CLI y CRUD con UI (`tkinter`).
     - **python-json-docker**: API PHP que consulta PostgreSQL y devuelve JSON, consumida desde Python (consola y UI `tkinter`). Orquestado con `docker compose`.
 - **excepciones**: Manejo de errores y situaciones inesperadas mediante bloques `try`, `except`, `finally` y `raise`.
@@ -30,6 +32,7 @@ El código fuente se encuentra en la carpeta `src/` y está organizado por temas
 - **strings**: Ejercicios sobre manipulación de cadenas de texto.
 - **tuplas**: Ejercicios sobre almacenamiento y modificación de tuplas (`tuple()`).
 - **variables**: Ejercicios sobre declaración, tipos de datos y manipulación básica.
+- **web_scaping**: Ejercicios sobre la extracción de contenido de webs con los paquetes `BeautifulSoup` y `requests`.
 
 ## 📖 Documentación
 
