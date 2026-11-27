@@ -5,6 +5,8 @@ Este repositorio contiene una serie de ejercicios prácticos para el aprendizaje
 ## 📂 Estructura del Proyecto
 El código fuente se encuentra en la carpeta `src/` y está organizado por temas para facilitar el estudio:
 
+- **analisis_de_datos**: Procesamiento de datos tabulares y desestructurados (`pandas`, `Matplotlib`).
+    - **bigmart-sales-analysis**: Dataset del que se procesan sus datos en búsqueda de patrones e irregularidades.
 - **archivos_de_texto**: Escritura y lectura de archivos de texto por consola y UI (`tkinter`).
 - **bucles**: Práctica con estructuras de repetición (`for`, `while`).
 - **condicionales**: Ejercicios sobre lógica de control y toma de decisiones (`if`, `elif`, `else`).
