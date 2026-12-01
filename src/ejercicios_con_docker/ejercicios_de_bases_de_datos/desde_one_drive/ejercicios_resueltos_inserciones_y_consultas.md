@@ -2217,3 +2217,1335 @@ FROM asesoriaimperator.servicios;
 | Asesoría contable mensual | 150.00 | 1800.00 |
 | Constitución de empresa | 300.00 | 3600.00 |
 
+# Ejercicio 21. Cine
+
+## Consultas SQL resueltas
+
+### 1. Consulta sencilla
+
+**Enunciado:** Mostrar el título y el género de todas las películas.
+
+```sql
+SELECT titulo, genero
+FROM public.peliculas;
+```
+
+| titulo | genero |
+| --- | --- |
+| Origen | Ciencia ficción |
+| Titanic | Drama |
+| Gladiator | Acción |
+| Toy Story | Animación |
+| Avatar | Fantasía |
+
+### 2. Consulta con JOIN
+
+**Enunciado:** Mostrar el nombre del cliente, el título de la película y la fecha de la entrada.
+
+```sql
+SELECT clientes.nombre AS cliente,
+       peliculas.titulo AS pelicula,
+       entradas.fecha
+FROM public.entradas
+JOIN public.clientes
+    ON entradas.id_cliente = clientes.id_cliente
+JOIN public.peliculas
+    ON entradas.id_pelicula = peliculas.id_pelicula;
+```
+
+| cliente | pelicula | fecha |
+| --- | --- | --- |
+| Ana López | Gladiator | 2026-04-10 |
+| Luis García | Origen | 2026-04-10 |
+| María Pérez | Titanic | 2026-04-11 |
+| Carlos Ruiz | Avatar | 2026-04-11 |
+| Elena Torres | Toy Story | 2026-04-12 |
+
+### 3. Consulta agrupada
+
+**Enunciado:** Mostrar cuántas entradas se han vendido por película.
+
+```sql
+SELECT id_pelicula,
+       COUNT(*) AS total_entradas
+FROM public.entradas
+GROUP BY id_pelicula;
+```
+
+| id_pelicula | total_entradas |
+| --- | --- |
+| 3 | 1 |
+| 5 | 1 |
+| 4 | 1 |
+| 2 | 1 |
+| 1 | 1 |
+
+### 4. Consulta con campo calculado
+
+**Enunciado:** Mostrar el título de la película y su duración en horas aproximadas.
+
+```sql
+SELECT titulo,
+       duracion,
+       duracion / 60.0 AS duracion_horas
+FROM public.peliculas;
+```
+
+| titulo | duracion | duracion_horas |
+| --- | --- | --- |
+| Origen | 148 | 2.4666666666666667 |
+| Titanic | 195 | 3.2500000000000000 |
+| Gladiator | 155 | 2.5833333333333333 |
+| Toy Story | 81 | 1.3500000000000000 |
+| Avatar | 162 | 2.7000000000000000 |
+
+## Ejercicio 21. Cine — Consultas adicionales resueltas
+
+### 1. Películas del género Drama
+
+**Enunciado:** Mostrar todas las películas del género Drama.
+
+```sql
+SELECT *
+FROM public.peliculas
+WHERE genero = 'Drama';
+```
+
+| id_pelicula | titulo | genero | duracion |
+| --- | --- | --- | --- |
+| 2 | Titanic | Drama | 195 |
+
+### 2. Películas de más de 120 minutos
+
+**Enunciado:** Mostrar las películas cuya duración sea mayor de 120 minutos.
+
+```sql
+SELECT *
+FROM public.peliculas
+WHERE duracion > 120;
+```
+
+| id_pelicula | titulo | genero | duracion |
+| --- | --- | --- | --- |
+| 1 | Origen | Ciencia ficción | 148 |
+| 2 | Titanic | Drama | 195 |
+| 3 | Gladiator | Acción | 155 |
+| 5 | Avatar | Fantasía | 162 |
+
+### 3. Clientes ordenados alfabéticamente
+
+**Enunciado:** Mostrar los nombres de los clientes ordenados alfabéticamente.
+
+```sql
+SELECT nombre
+FROM public.clientes
+ORDER BY nombre ASC;
+```
+
+| nombre |
+| --- |
+| Ana López |
+| Carlos Ruiz |
+| Elena Torres |
+| Luis García |
+| María Pérez |
+
+### 4. Cliente y asiento de su entrada
+
+**Enunciado:** Mostrar el nombre del cliente y el asiento de su entrada.
+
+```sql
+SELECT clientes.nombre AS cliente,
+       entradas.asiento
+FROM public.entradas
+JOIN public.clientes
+    ON entradas.id_cliente = clientes.id_cliente;
+```
+
+| cliente | asiento |
+| --- | --- |
+| Ana López | A1 |
+| Luis García | A2 |
+| María Pérez | B4 |
+| Carlos Ruiz | C3 |
+| Elena Torres | D5 |
+
+### 5. Película y asiento reservado
+
+**Enunciado:** Mostrar el título de la película y el asiento reservado.
+
+```sql
+SELECT peliculas.titulo AS pelicula,
+       entradas.asiento
+FROM public.entradas
+JOIN public.peliculas
+    ON entradas.id_pelicula = peliculas.id_pelicula;
+```
+
+| pelicula | asiento |
+| --- | --- |
+| Gladiator | A1 |
+| Origen | A2 |
+| Titanic | B4 |
+| Avatar | C3 |
+| Toy Story | D5 |
+
+### 6. Entradas compradas por cada cliente
+
+**Enunciado:** Mostrar cuántas entradas ha comprado cada cliente.
+
+```sql
+SELECT clientes.id_cliente,
+       clientes.nombre,
+       COUNT(entradas.id_entrada) AS total_entradas
+FROM public.clientes
+LEFT JOIN public.entradas
+    ON clientes.id_cliente = entradas.id_cliente
+GROUP BY clientes.id_cliente, clientes.nombre
+ORDER BY clientes.id_cliente;
+```
+
+| id_cliente | nombre | total_entradas |
+| --- | --- | --- |
+| 1 | Ana López | 1 |
+| 2 | Luis García | 1 |
+| 3 | María Pérez | 1 |
+| 4 | Carlos Ruiz | 1 |
+| 5 | Elena Torres | 1 |
+
+### 7. Películas por género
+
+**Enunciado:** Mostrar cuántas películas hay de cada género.
+
+```sql
+SELECT genero,
+       COUNT(*) AS total_peliculas
+FROM public.peliculas
+GROUP BY genero
+ORDER BY genero;
+```
+
+| genero | total_peliculas |
+| --- | --- |
+| Acción | 1 |
+| Animación | 1 |
+| Ciencia ficción | 1 |
+| Drama | 1 |
+| Fantasía | 1 |
+
+### 8. Duración media de las películas
+
+**Enunciado:** Mostrar la duración media de las películas.
+
+```sql
+SELECT ROUND(AVG(duracion), 2) AS duracion_media
+FROM public.peliculas;
+```
+
+| duracion_media |
+| --- |
+| 148.20 |
+
+### 9. Duración con 10 minutos extra
+
+**Enunciado:** Mostrar el título de la película y cuánto duraría si se añaden 10 minutos extra.
+
+```sql
+SELECT titulo,
+       duracion,
+       duracion + 10 AS duracion_con_10_minutos_extra
+FROM public.peliculas;
+```
+
+| titulo | duracion | duracion_con_10_minutos_extra |
+| --- | --- | --- |
+| Origen | 148 | 158 |
+| Titanic | 195 | 205 |
+| Gladiator | 155 | 165 |
+| Toy Story | 81 | 91 |
+| Avatar | 162 | 172 |
+
+### 10. Mitad de la duración
+
+**Enunciado:** Mostrar el título de la película y la mitad de su duración.
+
+```sql
+SELECT titulo,
+       duracion,
+       duracion / 2.0 AS mitad_duracion
+FROM public.peliculas;
+```
+
+| titulo | duracion | mitad_duracion |
+| --- | --- | --- |
+| Origen | 148 | 74.0000000000000000 |
+| Titanic | 195 | 97.5000000000000000 |
+| Gladiator | 155 | 77.5000000000000000 |
+| Toy Story | 81 | 40.5000000000000000 |
+| Avatar | 162 | 81.0000000000000000 |
+
+# Ejercicio 22. Gimnasio
+
+## Consultas SQL resueltas
+
+### 1. Consulta sencilla
+
+**Enunciado:** Mostrar el nombre y la edad de todos los clientes.
+
+```sql
+SELECT nombre, edad
+FROM gimnasio.clientes;
+```
+
+| nombre | edad |
+| --- | --- |
+| Alberto Sánchez | 34 |
+| Lucía Romero | 28 |
+| Pablo Díaz | 41 |
+| Sara Molina | 23 |
+| Javier Martín | 37 |
+
+### 2. Consulta con JOIN
+
+**Enunciado:** Mostrar el nombre del cliente, el nombre de la actividad y la fecha de inscripción.
+
+```sql
+SELECT
+    clientes.nombre,
+    actividades.nombre,
+    inscripciones.fecha
+FROM gimnasio.inscripciones
+JOIN gimnasio.clientes
+    ON inscripciones.id_cliente = clientes.id_cliente
+JOIN gimnasio.actividades
+    ON inscripciones.id_actividad = actividades.id_actividad;
+```
+
+| nombre | nombre-2 | fecha |
+| --- | --- | --- |
+| Alberto Sánchez | Spinning | 2026-04-01 |
+| Lucía Romero | Yoga | 2026-04-02 |
+| Pablo Díaz | Crossfit | 2026-04-02 |
+| Sara Molina | Zumba | 2026-04-03 |
+| Javier Martín | Pilates | 2026-04-03 |
+
+### 3. Consulta agrupada
+
+**Enunciado:** Mostrar cuántos clientes hay inscritos en cada actividad.
+
+```sql
+SELECT
+    id_actividad,
+    COUNT(*) AS total_inscritos
+FROM gimnasio.inscripciones
+GROUP BY id_actividad;
+```
+
+| id_actividad | total_inscritos |
+| --- | --- |
+| 3 | 1 |
+| 5 | 1 |
+| 4 | 1 |
+| 2 | 1 |
+| 1 | 1 |
+
+### 4. Consulta con campo calculado
+
+**Enunciado:** Mostrar el nombre del cliente y su edad dentro de cinco años.
+
+```sql
+SELECT
+    nombre,
+    edad,
+    edad + 5 AS edad_en_5_anios
+FROM gimnasio.clientes;
+```
+
+| nombre | edad | edad_en_5_anios |
+| --- | --- | --- |
+| Alberto Sánchez | 34 | 39 |
+| Lucía Romero | 28 | 33 |
+| Pablo Díaz | 41 | 46 |
+| Sara Molina | 23 | 28 |
+| Javier Martín | 37 | 42 |
+
+## Consultas adicionales
+
+### 1. Clientes mayores de 30 años
+
+**Enunciado:** Mostrar los clientes cuya edad sea superior a 30 años.
+
+```sql
+SELECT *
+FROM gimnasio.clientes
+WHERE edad > 30;
+```
+
+| id_cliente | nombre | edad |
+| --- | --- | --- |
+| 1 | Alberto Sánchez | 34 |
+| 3 | Pablo Díaz | 41 |
+| 5 | Javier Martín | 37 |
+
+### 2. Actividades programadas los lunes
+
+**Enunciado:** Mostrar las actividades cuyo horario contenga la palabra «Lunes».
+
+```sql
+SELECT *
+FROM gimnasio.actividades
+WHERE horario LIKE '%Lunes%';
+```
+
+| id_actividad | nombre | horario |
+| --- | --- | --- |
+| 1 | Spinning | Lunes 18:00 |
+
+### 3. Clientes ordenados por edad
+
+**Enunciado:** Mostrar los nombres de los clientes ordenados por edad.
+
+```sql
+SELECT nombre, edad
+FROM gimnasio.clientes
+ORDER BY edad ASC;
+```
+
+| nombre | edad |
+| --- | --- |
+| Sara Molina | 23 |
+| Lucía Romero | 28 |
+| Alberto Sánchez | 34 |
+| Javier Martín | 37 |
+| Pablo Díaz | 41 |
+
+### 4. Clientes y actividades inscritas
+
+**Enunciado:** Mostrar el nombre del cliente y la actividad en la que está inscrito.
+
+```sql
+SELECT
+    clientes.nombre AS nombre_cliente,
+    actividades.nombre AS nombre_actividad
+FROM gimnasio.inscripciones
+JOIN gimnasio.clientes
+    ON inscripciones.id_cliente = clientes.id_cliente
+JOIN gimnasio.actividades
+    ON inscripciones.id_actividad = actividades.id_actividad;
+```
+
+| nombre_cliente | nombre_actividad |
+| --- | --- |
+| Alberto Sánchez | Spinning |
+| Lucía Romero | Yoga |
+| Pablo Díaz | Crossfit |
+| Sara Molina | Zumba |
+| Javier Martín | Pilates |
+
+### 5. Actividades y fechas de inscripción
+
+**Enunciado:** Mostrar el nombre de la actividad y la fecha de inscripción.
+
+```sql
+SELECT
+    actividades.nombre AS nombre_actividad,
+    inscripciones.fecha
+FROM gimnasio.inscripciones
+JOIN gimnasio.actividades
+    ON inscripciones.id_actividad = actividades.id_actividad;
+```
+
+| nombre_actividad | fecha |
+| --- | --- |
+| Spinning | 2026-04-01 |
+| Yoga | 2026-04-02 |
+| Crossfit | 2026-04-02 |
+| Zumba | 2026-04-03 |
+| Pilates | 2026-04-03 |
+
+### 6. Inscripciones por cliente
+
+**Enunciado:** Mostrar cuántas inscripciones tiene cada cliente.
+
+```sql
+SELECT
+    clientes.id_cliente,
+    clientes.nombre,
+    COUNT(inscripciones.id_inscripcion) AS total_inscripciones
+FROM gimnasio.clientes
+LEFT JOIN gimnasio.inscripciones
+    ON clientes.id_cliente = inscripciones.id_cliente
+GROUP BY clientes.id_cliente, clientes.nombre;
+```
+
+| id_cliente | nombre | total_inscripciones |
+| --- | --- | --- |
+| 5 | Javier Martín | 1 |
+| 4 | Sara Molina | 1 |
+| 2 | Lucía Romero | 1 |
+| 1 | Alberto Sánchez | 1 |
+| 3 | Pablo Díaz | 1 |
+
+### 7. Total de actividades registradas
+
+**Enunciado:** Mostrar cuántas actividades hay registradas.
+
+```sql
+SELECT COUNT(*) AS total_actividades
+FROM gimnasio.actividades;
+```
+
+| total_actividades |
+| --- |
+| 5 |
+
+### 8. Edad media de los clientes
+
+**Enunciado:** Mostrar la edad media de los clientes.
+
+```sql
+SELECT ROUND(AVG(edad), 2) AS edad_media
+FROM gimnasio.clientes;
+```
+
+| edad_media |
+| --- |
+| 32.60 |
+
+### 9. Doble de la edad de cada cliente
+
+**Enunciado:** Mostrar el nombre del cliente y el doble de su edad.
+
+```sql
+SELECT
+    nombre,
+    edad,
+    edad * 2 AS doble_edad
+FROM gimnasio.clientes;
+```
+
+| nombre | edad | doble_edad |
+| --- | --- | --- |
+| Alberto Sánchez | 34 | 68 |
+| Lucía Romero | 28 | 56 |
+| Pablo Díaz | 41 | 82 |
+| Sara Molina | 23 | 46 |
+| Javier Martín | 37 | 74 |
+
+### 10. Años que faltan para cumplir 40
+
+**Enunciado:** Mostrar el nombre del cliente y los años que le faltan para cumplir 40.
+
+```sql
+SELECT
+    nombre,
+    edad,
+    40 - edad AS anios_hasta_los_40
+FROM gimnasio.clientes;
+```
+
+| nombre | edad | anios_hasta_los_40 |
+| --- | --- | --- |
+| Alberto Sánchez | 34 | 6 |
+| Lucía Romero | 28 | 12 |
+| Pablo Díaz | 41 | -1 |
+| Sara Molina | 23 | 17 |
+| Javier Martín | 37 | 3 |
+
+# Ejercicio 23. Pedidos de comida rápida
+
+## Consultas SQL resueltas
+
+### 1. Consulta sencilla
+
+**Enunciado:** Mostrar el nombre y el precio de todos los productos.
+
+```sql
+SELECT nombre, precio
+FROM pedidos_comida_rapida.productos;
+```
+
+| nombre | precio |
+| --- | --- |
+| Hamburguesa | 6.50 |
+| Patatas | 2.50 |
+| Refresco | 1.80 |
+| Pizza | 8.90 |
+| Ensalada | 5.20 |
+
+### 2. Consulta con JOIN
+
+**Enunciado:** Mostrar el nombre del cliente, la fecha del pedido y el total.
+
+```sql
+SELECT
+    clientes.nombre,
+    pedidos.fecha,
+    pedidos.total
+FROM pedidos_comida_rapida.pedidos
+JOIN pedidos_comida_rapida.clientes
+    ON pedidos.id_cliente = clientes.id_cliente;
+```
+
+| nombre | fecha | total |
+| --- | --- | --- |
+| Marta Gil | 2026-04-10 | 8.30 |
+| Raúl Vega | 2026-04-10 | 11.40 |
+| Laura Cano | 2026-04-11 | 5.20 |
+| Sergio León | 2026-04-11 | 8.90 |
+| Nuria Soto | 2026-04-12 | 10.80 |
+
+### 3. Consulta agrupada
+
+**Enunciado:** Mostrar cuántos pedidos ha realizado cada cliente.
+
+```sql
+SELECT
+    id_cliente,
+    COUNT(*) AS total_pedidos
+FROM pedidos_comida_rapida.pedidos
+GROUP BY id_cliente;
+```
+
+| id_cliente | total_pedidos |
+| --- | --- |
+| 3 | 1 |
+| 5 | 1 |
+| 4 | 1 |
+| 2 | 1 |
+| 1 | 1 |
+
+### 4. Consulta con campo calculado
+
+**Enunciado:** Mostrar el nombre del producto, su precio y el precio con IVA del 21 %.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    ROUND(precio * 1.21, 2) AS precio_con_iva
+FROM pedidos_comida_rapida.productos;
+```
+
+| nombre | precio | precio_con_iva |
+| --- | --- | --- |
+| Hamburguesa | 6.50 | 7.87 |
+| Patatas | 2.50 | 3.03 |
+| Refresco | 1.80 | 2.18 |
+| Pizza | 8.90 | 10.77 |
+| Ensalada | 5.20 | 6.29 |
+
+## Consultas adicionales
+
+### 1. Productos con precio inferior a 6 euros
+
+**Enunciado:** Mostrar los productos cuyo precio sea inferior a 6 euros.
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.productos
+WHERE precio < 6;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 2 | Patatas | 2.50 |
+| 3 | Refresco | 1.80 |
+| 5 | Ensalada | 5.20 |
+
+### 2. Clientes ordenados por nombre
+
+**Enunciado:** Mostrar los nombres de los clientes ordenados alfabéticamente.
+
+```sql
+SELECT nombre
+FROM pedidos_comida_rapida.clientes
+ORDER BY nombre ASC;
+```
+
+| nombre |
+| --- |
+| Laura Cano |
+| Marta Gil |
+| Nuria Soto |
+| Raúl Vega |
+| Sergio León |
+
+### 3. Pedidos posteriores al 10 de abril de 2026
+
+**Enunciado:** Mostrar los pedidos realizados después del 10 de abril de 2026.
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.pedidos
+WHERE fecha > DATE '2026-04-10';
+```
+
+| id_pedido | id_cliente | fecha | total |
+| --- | --- | --- | --- |
+| 3 | 3 | 2026-04-11 | 5.20 |
+| 4 | 4 | 2026-04-11 | 8.90 |
+| 5 | 5 | 2026-04-12 | 10.80 |
+
+### 4. Clientes y total de sus pedidos
+
+**Enunciado:** Mostrar el nombre del cliente y el total de cada pedido.
+
+```sql
+SELECT
+    clientes.nombre,
+    pedidos.total
+FROM pedidos_comida_rapida.pedidos
+JOIN pedidos_comida_rapida.clientes
+    ON pedidos.id_cliente = clientes.id_cliente;
+```
+
+| nombre | total |
+| --- | --- |
+| Marta Gil | 8.30 |
+| Raúl Vega | 11.40 |
+| Laura Cano | 5.20 |
+| Sergio León | 8.90 |
+| Nuria Soto | 10.80 |
+
+### 5. Clientes, teléfonos y fechas de pedido
+
+**Enunciado:** Mostrar el nombre del cliente, su teléfono y la fecha del pedido.
+
+```sql
+SELECT
+    clientes.nombre,
+    clientes.telefono,
+    pedidos.fecha
+FROM pedidos_comida_rapida.pedidos
+JOIN pedidos_comida_rapida.clientes
+    ON pedidos.id_cliente = clientes.id_cliente;
+```
+
+| nombre | telefono | fecha |
+| --- | --- | --- |
+| Marta Gil | 600111111 | 2026-04-10 |
+| Raúl Vega | 600222222 | 2026-04-10 |
+| Laura Cano | 600333333 | 2026-04-11 |
+| Sergio León | 600444444 | 2026-04-11 |
+| Nuria Soto | 600555555 | 2026-04-12 |
+
+### 6. Número total de pedidos
+
+**Enunciado:** Mostrar cuántos pedidos hay registrados.
+
+```sql
+SELECT COUNT(*) AS total_pedidos
+FROM pedidos_comida_rapida.pedidos;
+```
+
+| total_pedidos |
+| --- |
+| 5 |
+
+### 7. Total gastado por cada cliente
+
+**Enunciado:** Mostrar cuánto dinero ha gastado cada cliente en pedidos.
+
+```sql
+SELECT
+    clientes.id_cliente,
+    clientes.nombre,
+    COALESCE(SUM(pedidos.total), 0) AS total_gastado
+FROM pedidos_comida_rapida.clientes
+LEFT JOIN pedidos_comida_rapida.pedidos
+    ON clientes.id_cliente = pedidos.id_cliente
+GROUP BY clientes.id_cliente, clientes.nombre;
+```
+
+| id_cliente | nombre | total_gastado |
+| --- | --- | --- |
+| 5 | Nuria Soto | 10.80 |
+| 4 | Sergio León | 8.90 |
+| 2 | Raúl Vega | 11.40 |
+| 1 | Marta Gil | 8.30 |
+| 3 | Laura Cano | 5.20 |
+
+### 8. Precio medio de los productos
+
+**Enunciado:** Mostrar el precio medio de todos los productos.
+
+```sql
+SELECT ROUND(AVG(precio), 2) AS precio_medio
+FROM pedidos_comida_rapida.productos;
+```
+
+| precio_medio |
+| --- |
+| 4.98 |
+
+### 9. Productos con descuento del 15 %
+
+**Enunciado:** Mostrar el nombre del producto y su precio con un descuento del 15 %.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    ROUND(precio * 0.85, 2) AS precio_con_descuento
+FROM pedidos_comida_rapida.productos;
+```
+
+| nombre | precio | precio_con_descuento |
+| --- | --- | --- |
+| Hamburguesa | 6.50 | 5.53 |
+| Patatas | 2.50 | 2.13 |
+| Refresco | 1.80 | 1.53 |
+| Pizza | 8.90 | 7.57 |
+| Ensalada | 5.20 | 4.42 |
+
+### 10. Precio de los productos multiplicado por dos
+
+**Enunciado:** Mostrar el nombre del producto y su precio multiplicado por dos.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    precio * 2 AS precio_duplicado
+FROM pedidos_comida_rapida.productos;
+```
+
+| nombre | precio | precio_duplicado |
+| --- | --- | --- |
+| Hamburguesa | 6.50 | 13.00 |
+| Patatas | 2.50 | 5.00 |
+| Refresco | 1.80 | 3.60 |
+| Pizza | 8.90 | 17.80 |
+| Ensalada | 5.20 | 10.40 |
+
+# Ejercicio 24. Gestión hotelera
+
+## Consultas SQL resueltas
+
+### 1. Consulta sencilla
+
+**Enunciado:** Mostrar el número, tipo y precio por noche de todas las habitaciones.
+
+```sql
+SELECT numero, tipo, precio_noche
+FROM gestion_hotelera.habitaciones;
+```
+
+| numero | tipo | precio_noche |
+| --- | --- | --- |
+| 101 | Individual | 55.00 |
+| 102 | Doble | 80.00 |
+| 201 | Suite | 140.00 |
+| 202 | Doble | 85.00 |
+| 301 | Familiar | 120.00 |
+
+### 2. Consulta con JOIN
+
+**Enunciado:** Mostrar el nombre del cliente, el número de habitación y la fecha de entrada de cada reserva.
+
+```sql
+SELECT
+    clientes.nombre,
+    habitaciones.numero,
+    reservas.fecha_entrada
+FROM gestion_hotelera.reservas
+JOIN gestion_hotelera.clientes
+    ON reservas.id_cliente = clientes.id_cliente
+JOIN gestion_hotelera.habitaciones
+    ON reservas.id_habitacion = habitaciones.id_habitacion;
+```
+
+| nombre | numero | fecha_entrada |
+| --- | --- | --- |
+| Juan Pérez | 102 | 2026-04-20 |
+| Carmen Ruiz | 101 | 2026-04-21 |
+| Miguel Torres | 201 | 2026-04-22 |
+| Paula Díaz | 301 | 2026-04-23 |
+| Rosa León | 202 | 2026-04-24 |
+
+### 3. Consulta agrupada
+
+**Enunciado:** Mostrar cuántas reservas ha realizado cada cliente.
+
+```sql
+SELECT
+    id_cliente,
+    COUNT(*) AS total_reservas
+FROM gestion_hotelera.reservas
+GROUP BY id_cliente;
+```
+
+| id_cliente | total_reservas |
+| --- | --- |
+| 3 | 1 |
+| 5 | 1 |
+| 4 | 1 |
+| 2 | 1 |
+| 1 | 1 |
+
+### 4. Consulta con campo calculado
+
+**Enunciado:** Mostrar el tipo de habitación, su precio por noche y cuánto costaría alojarse tres noches.
+
+```sql
+SELECT
+    tipo,
+    precio_noche,
+    precio_noche * 3 AS precio_tres_noches
+FROM gestion_hotelera.habitaciones;
+```
+
+| tipo | precio_noche | precio_tres_noches |
+| --- | --- | --- |
+| Individual | 55.00 | 165.00 |
+| Doble | 80.00 | 240.00 |
+| Suite | 140.00 | 420.00 |
+| Doble | 85.00 | 255.00 |
+| Familiar | 120.00 | 360.00 |
+
+## Consultas adicionales
+
+### 1. Habitaciones de tipo Doble
+
+**Enunciado:** Mostrar todas las habitaciones cuyo tipo sea «Doble».
+
+```sql
+SELECT *
+FROM gestion_hotelera.habitaciones
+WHERE tipo = 'Doble';
+```
+
+| id_habitacion | numero | tipo | precio_noche |
+| --- | --- | --- | --- |
+| 2 | 102 | Doble | 80.00 |
+| 4 | 202 | Doble | 85.00 |
+
+### 2. Habitaciones con precio superior a 100 euros
+
+**Enunciado:** Mostrar las habitaciones cuyo precio por noche sea superior a 100 euros.
+
+```sql
+SELECT *
+FROM gestion_hotelera.habitaciones
+WHERE precio_noche > 100;
+```
+
+| id_habitacion | numero | tipo | precio_noche |
+| --- | --- | --- | --- |
+| 3 | 201 | Suite | 140.00 |
+| 5 | 301 | Familiar | 120.00 |
+
+### 3. Clientes ordenados alfabéticamente
+
+**Enunciado:** Mostrar los nombres de los clientes ordenados alfabéticamente.
+
+```sql
+SELECT nombre
+FROM gestion_hotelera.clientes
+ORDER BY nombre ASC;
+```
+
+| nombre |
+| --- |
+| Carmen Ruiz |
+| Juan Pérez |
+| Miguel Torres |
+| Paula Díaz |
+| Rosa León |
+
+### 4. Clientes y fechas de salida
+
+**Enunciado:** Mostrar el nombre del cliente y la fecha de salida de cada reserva.
+
+```sql
+SELECT
+    clientes.nombre,
+    reservas.fecha_salida
+FROM gestion_hotelera.reservas
+JOIN gestion_hotelera.clientes
+    ON reservas.id_cliente = clientes.id_cliente;
+```
+
+| nombre | fecha_salida |
+| --- | --- |
+| Juan Pérez | 2026-04-23 |
+| Carmen Ruiz | 2026-04-22 |
+| Miguel Torres | 2026-04-25 |
+| Paula Díaz | 2026-04-27 |
+| Rosa León | 2026-04-26 |
+
+### 5. Clientes y tipos de habitación reservada
+
+**Enunciado:** Mostrar el nombre del cliente y el tipo de habitación que ha reservado.
+
+```sql
+SELECT
+    clientes.nombre,
+    habitaciones.tipo
+FROM gestion_hotelera.reservas
+JOIN gestion_hotelera.clientes
+    ON reservas.id_cliente = clientes.id_cliente
+JOIN gestion_hotelera.habitaciones
+    ON reservas.id_habitacion = habitaciones.id_habitacion;
+```
+
+| nombre | tipo |
+| --- | --- |
+| Juan Pérez | Doble |
+| Carmen Ruiz | Individual |
+| Miguel Torres | Suite |
+| Paula Díaz | Familiar |
+| Rosa León | Doble |
+
+### 6. Número total de reservas
+
+**Enunciado:** Mostrar cuántas reservas hay registradas.
+
+```sql
+SELECT COUNT(*) AS total_reservas
+FROM gestion_hotelera.reservas;
+```
+
+| total_reservas |
+| --- |
+| 5 |
+
+### 7. Habitaciones por tipo
+
+**Enunciado:** Mostrar cuántas habitaciones hay registradas de cada tipo.
+
+```sql
+SELECT
+    tipo,
+    COUNT(*) AS total_habitaciones
+FROM gestion_hotelera.habitaciones
+GROUP BY tipo;
+```
+
+| tipo | total_habitaciones |
+| --- | --- |
+| Suite | 1 |
+| Individual | 1 |
+| Doble | 2 |
+| Familiar | 1 |
+
+### 8. Precio medio por noche
+
+**Enunciado:** Mostrar el precio medio por noche de todas las habitaciones.
+
+```sql
+SELECT ROUND(AVG(precio_noche), 2) AS precio_medio_noche
+FROM gestion_hotelera.habitaciones;
+```
+
+| precio_medio_noche |
+| --- |
+| 96.00 |
+
+### 9. Precio de una semana de alojamiento
+
+**Enunciado:** Mostrar el tipo de habitación, el precio por noche y el precio correspondiente a una semana.
+
+```sql
+SELECT
+    tipo,
+    precio_noche,
+    precio_noche * 7 AS precio_una_semana
+FROM gestion_hotelera.habitaciones;
+```
+
+| tipo | precio_noche | precio_una_semana |
+| --- | --- | --- |
+| Individual | 55.00 | 385.00 |
+| Doble | 80.00 | 560.00 |
+| Suite | 140.00 | 980.00 |
+| Doble | 85.00 | 595.00 |
+| Familiar | 120.00 | 840.00 |
+
+### 10. Servicios con IVA del 21 %
+
+**Enunciado:** Mostrar el nombre de cada servicio, su precio y el precio con IVA del 21 %.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    ROUND(precio * 1.21, 2) AS precio_con_iva
+FROM gestion_hotelera.servicios;
+```
+
+| nombre | precio | precio_con_iva |
+| --- | --- | --- |
+| Minibar | 3.00 | 3.63 |
+| Spa | 20.00 | 24.20 |
+| Parking | 10.00 | 12.10 |
+| Lavandería | 6.00 | 7.26 |
+| Desayuno | 12.00 | 14.52 |
+
+# Ejercicio 25. Tienda online
+
+## Consultas SQL resueltas
+
+### 1. Consulta sencilla
+
+**Enunciado:** Mostrar el nombre y el precio de todos los productos.
+
+```sql
+SELECT nombre, precio
+FROM tienda_online.productos;
+```
+
+| nombre | precio |
+| --- | --- |
+| Portátil | 750.00 |
+| Ratón | 18.50 |
+| Teclado | 35.90 |
+| Monitor | 149.99 |
+| Auriculares | 42.00 |
+
+### 2. Consulta con JOIN
+
+**Enunciado:** Mostrar el identificador del pedido, el nombre del producto y la cantidad pedida.
+
+```sql
+SELECT
+    detalle_pedido.id_pedido,
+    productos.nombre,
+    detalle_pedido.cantidad
+FROM tienda_online.detalle_pedido
+JOIN tienda_online.productos
+    ON detalle_pedido.id_producto = productos.id_producto;
+```
+
+| id_pedido | nombre | cantidad |
+| --- | --- | --- |
+| 1 | Portátil | 1 |
+| 1 | Ratón | 1 |
+| 2 | Monitor | 2 |
+| 3 | Auriculares | 1 |
+| 4 | Teclado | 1 |
+| 5 | Ratón | 2 |
+
+### 3. Consulta agrupada
+
+**Enunciado:** Mostrar cuántos pedidos ha realizado cada cliente.
+
+```sql
+SELECT
+    id_cliente,
+    COUNT(*) AS total_pedidos
+FROM tienda_online.pedidos
+GROUP BY id_cliente;
+```
+
+| id_cliente | total_pedidos |
+| --- | --- |
+| 3 | 1 |
+| 5 | 1 |
+| 4 | 1 |
+| 2 | 1 |
+| 1 | 1 |
+
+### 4. Consulta con campo calculado
+
+**Enunciado:** Mostrar el nombre del producto, su precio y el precio con un descuento de 10 euros.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    precio - 10 AS precio_con_descuento
+FROM tienda_online.productos;
+```
+
+| nombre | precio | precio_con_descuento |
+| --- | --- | --- |
+| Portátil | 750.00 | 740.00 |
+| Ratón | 18.50 | 8.50 |
+| Teclado | 35.90 | 25.90 |
+| Monitor | 149.99 | 139.99 |
+| Auriculares | 42.00 | 32.00 |
+
+## Consultas adicionales
+
+### 1. Productos con precio superior a 100 euros
+
+**Enunciado:** Mostrar todos los productos cuyo precio sea superior a 100 euros.
+
+```sql
+SELECT *
+FROM tienda_online.productos
+WHERE precio > 100;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 1 | Portátil | 750.00 |
+| 4 | Monitor | 149.99 |
+
+### 2. Clientes ordenados alfabéticamente
+
+**Enunciado:** Mostrar los nombres de los clientes ordenados alfabéticamente.
+
+```sql
+SELECT nombre
+FROM tienda_online.clientes
+ORDER BY nombre ASC;
+```
+
+| nombre |
+| --- |
+| Andrea Muñoz |
+| Cristina Vega |
+| David Ramos |
+| Mario Castro |
+| Silvia Peña |
+
+### 3. Pedidos posteriores al 6 de abril de 2026
+
+**Enunciado:** Mostrar los pedidos realizados después del 6 de abril de 2026.
+
+```sql
+SELECT *
+FROM tienda_online.pedidos
+WHERE fecha > DATE '2026-04-06';
+```
+
+| id_pedido | id_cliente | fecha |
+| --- | --- | --- |
+| 3 | 3 | 2026-04-07 |
+| 4 | 4 | 2026-04-08 |
+| 5 | 5 | 2026-04-09 |
+
+### 4. Clientes y fechas de sus pedidos
+
+**Enunciado:** Mostrar el nombre del cliente y la fecha de cada pedido.
+
+```sql
+SELECT
+    clientes.nombre,
+    pedidos.fecha
+FROM tienda_online.pedidos
+JOIN tienda_online.clientes
+    ON pedidos.id_cliente = clientes.id_cliente;
+```
+
+| nombre | fecha |
+| --- | --- |
+| Andrea Muñoz | 2026-04-05 |
+| David Ramos | 2026-04-06 |
+| Cristina Vega | 2026-04-07 |
+| Mario Castro | 2026-04-08 |
+| Silvia Peña | 2026-04-09 |
+
+### 5. Productos y cantidades pedidas
+
+**Enunciado:** Mostrar el nombre del producto y la cantidad pedida.
+
+```sql
+SELECT
+    productos.nombre,
+    detalle_pedido.cantidad
+FROM tienda_online.detalle_pedido
+JOIN tienda_online.productos
+    ON detalle_pedido.id_producto = productos.id_producto;
+```
+
+| nombre | cantidad |
+| --- | --- |
+| Portátil | 1 |
+| Ratón | 1 |
+| Monitor | 2 |
+| Auriculares | 1 |
+| Teclado | 1 |
+| Ratón | 2 |
+
+### 6. Veces que aparece cada producto en los pedidos
+
+**Enunciado:** Mostrar cuántas veces aparece cada producto en la tabla de detalle de pedidos.
+
+```sql
+SELECT
+    productos.id_producto,
+    productos.nombre,
+    COUNT(detalle_pedido.id_detalle) AS veces_pedido
+FROM tienda_online.productos
+LEFT JOIN tienda_online.detalle_pedido
+    ON productos.id_producto = detalle_pedido.id_producto
+GROUP BY productos.id_producto, productos.nombre;
+```
+
+| id_producto | nombre | veces_pedido |
+| --- | --- | --- |
+| 5 | Auriculares | 1 |
+| 4 | Monitor | 1 |
+| 2 | Ratón | 2 |
+| 1 | Portátil | 1 |
+| 3 | Teclado | 1 |
+
+### 7. Número total de productos
+
+**Enunciado:** Mostrar cuántos productos hay registrados.
+
+```sql
+SELECT COUNT(*) AS total_productos
+FROM tienda_online.productos;
+```
+
+| total_productos |
+| --- |
+| 5 |
+
+### 8. Precio medio de los productos
+
+**Enunciado:** Mostrar el precio medio de todos los productos.
+
+```sql
+SELECT ROUND(AVG(precio), 2) AS precio_medio
+FROM tienda_online.productos;
+```
+
+| precio_medio |
+| --- |
+| 199.28 |
+
+### 9. Productos con IVA del 21 %
+
+**Enunciado:** Mostrar el nombre de cada producto, su precio y el precio con IVA del 21 %.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    ROUND(precio * 1.21, 2) AS precio_con_iva
+FROM tienda_online.productos;
+```
+
+| nombre | precio | precio_con_iva |
+| --- | --- | --- |
+| Portátil | 750.00 | 907.50 |
+| Ratón | 18.50 | 22.39 |
+| Teclado | 35.90 | 43.44 |
+| Monitor | 149.99 | 181.49 |
+| Auriculares | 42.00 | 50.82 |
+
+### 10. Precio de tres unidades de cada producto
+
+**Enunciado:** Mostrar el nombre del producto, su precio y cuánto costaría comprar tres unidades.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    precio * 3 AS precio_tres_unidades
+FROM tienda_online.productos;
+```
+
+| nombre | precio | precio_tres_unidades |
+| --- | --- | --- |
+| Portátil | 750.00 | 2250.00 |
+| Ratón | 18.50 | 55.50 |
+| Teclado | 35.90 | 107.70 |
+| Monitor | 149.99 | 449.97 |
+| Auriculares | 42.00 | 126.00 |
