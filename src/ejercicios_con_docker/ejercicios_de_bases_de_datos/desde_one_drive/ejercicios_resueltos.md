@@ -4224,4 +4224,1469 @@ WHERE table_schema = 'tienda_online'
 | --- | --- | --- |
 | descripcion | character varying | 100 |
 
+# Ejercicio 1. TiendaPc — Funciones y procedimientos
+
+## 1. Función para calcular el precio con IVA
+
+Crear una función llamada `iva_producto` que reciba el precio de un producto y devuelva su precio con el IVA del 21 % aplicado.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION tiendapc.iva_producto(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio * 1.21;
+$$;
+```
+
+### Ejecución de la función
+
+```sql
+SELECT
+    nombre,
+    precio,
+    tiendapc.iva_producto(precio) AS precio_con_iva
+FROM tiendapc.productos;
+```
+
+| nombre | precio | precio_con_iva |
+| --- | --- | --- |
+| Portátil Lenovo | 799.99 | 967.9879 |
+| Ratón inalámbrico | 19.95 | 24.1395 |
+| Teclado mecánico | 45.50 | 55.0550 |
+| Monitor 24 pulgadas | 149.00 | 180.2900 |
+| Disco SSD 1TB | 89.90 | 108.7790 |
+
+## 2. Procedimiento para mostrar todos los clientes
+
+Crear un procedimiento llamado `mostrar_clientes` que muestre todos los registros de la tabla `clientes`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE tiendapc.mostrar_clientes(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM tiendapc.clientes;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL tiendapc.mostrar_clientes('cur_clientes');
+
+FETCH ALL FROM cur_clientes;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM tiendapc.clientes;
+```
+
+| id_cliente | nombre | telefono |
+| --- | --- | --- |
+| 2 | María López | NULL |
+| 3 | Carlos Ruiz | NULL |
+| 4 | Ana Torres | NULL |
+| 5 | Lucía Gómez | NULL |
+| 1 | Juan Pérez Modificado | NULL |
+
+## 3. Procedimiento para buscar un producto por su identificador
+
+Crear un procedimiento llamado `buscar_producto` que reciba el identificador de un producto y muestre sus datos.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE tiendapc.buscar_producto(
+    IN p_id INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM tiendapc.productos
+        WHERE id_producto = p_id;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se busca el producto cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL tiendapc.buscar_producto(1, 'cur_producto');
+
+FETCH ALL FROM cur_producto;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM tiendapc.productos
+WHERE id_producto = 1;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 1 | Portátil Lenovo | 799.99 |
+
+## Consideraciones sobre PostgreSQL
+
+En PostgreSQL, los procedimientos que devuelven conjuntos de registros pueden utilizar parámetros de tipo `REFCURSOR`.
+
+Por ese motivo, su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+Las consultas independientes permiten comprobar los resultados de los procedimientos directamente sobre las tablas correspondientes.
+
+# Ejercicio 2. Biblioteca — Funciones y procedimientos
+
+## 1. Función para calcular la antigüedad de un libro
+
+Crear una función llamada `antiguedad_libro` que reciba el año de publicación de un libro y devuelva su antigüedad, calculada tomando como referencia el año 2026.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION biblioteca.antiguedad_libro(
+    anio INTEGER
+)
+RETURNS INTEGER
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT 2026 - anio;
+$$;
+```
+
+### Ejecución de la función
+
+```sql
+SELECT
+    titulo,
+    anio_publicacion,
+    biblioteca.antiguedad_libro(anio_publicacion) AS antiguedad
+FROM biblioteca.libros;
+```
+
+| titulo | anio_publicacion | antiguedad |
+| --- | --- | --- |
+| La casa de los espíritus | 1982 | 44 |
+| Don Quijote de la Mancha | 1605 | 421 |
+| Viaje al centro de la Tierra | 1864 | 162 |
+| Orgullo y prejuicio | 1813 | 213 |
+| Cien años de soledad | 2000 | 26 |
+
+## 2. Procedimiento para mostrar todos los autores
+
+Crear un procedimiento llamado `mostrar_autores` que muestre todos los registros de la tabla `autores`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE biblioteca.mostrar_autores(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM biblioteca.autores;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL biblioteca.mostrar_autores('cur_autores');
+
+FETCH ALL FROM cur_autores;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM biblioteca.autores;
+```
+
+| id_autor | nombre | pais | edad |
+| --- | --- | --- | --- |
+| 1 | Gabriel García Márquez | Colombia | NULL |
+| 2 | Isabel Allende | Chile | NULL |
+| 3 | Miguel de Cervantes | España | NULL |
+| 4 | Julio Verne | Francia | NULL |
+| 5 | Jane Austen | Reino Unido | NULL |
+
+## 3. Procedimiento para buscar los préstamos de un libro
+
+Crear un procedimiento llamado `buscar_prestamo_libro` que reciba el identificador de un libro y muestre todos sus préstamos.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE biblioteca.buscar_prestamo_libro(
+    IN p_id_libro INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM biblioteca.prestamos
+        WHERE id_libro = p_id_libro;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan los préstamos correspondientes al libro cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL biblioteca.buscar_prestamo_libro(1, 'cur_prestamos');
+
+FETCH ALL FROM cur_prestamos;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM biblioteca.prestamos
+WHERE id_libro = 1;
+```
+
+| id_prestamo | id_libro | nombre_lector | fecha_prestamo |
+| --- | --- | --- | --- |
+| 1 | 1 | Alberto Sánchez | 2026-04-01 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+Las consultas independientes permiten comprobar los resultados de los procedimientos directamente sobre las tablas correspondientes.
+
+# Ejercicio 3. fincasImperator — Funciones y procedimientos
+
+## 1. Función para sumar un recargo al recibo
+
+Crear una función llamada `recibo_con_recargo` que reciba el importe de un recibo y devuelva el importe incrementado en 5 euros.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION fincasimperator.recibo_con_recargo(
+    recibo NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT recibo + 5;
+$$;
+```
+
+### Ejecución de la función
+
+```sql
+SELECT
+    recibo,
+    fincasimperator.recibo_con_recargo(recibo) AS total_recargo
+FROM fincasimperator.pagos;
+```
+
+| recibo | total_recargo |
+| --- | --- |
+| 65.00 | 70.00 |
+| 72.50 | 77.50 |
+| 58.00 | 63.00 |
+| 80.00 | 85.00 |
+| 65.00 | 70.00 |
+
+## 2. Procedimiento para mostrar todas las comunidades
+
+Crear un procedimiento llamado `mostrar_comunidades` que muestre todos los registros de la tabla `comunidad`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE fincasimperator.mostrar_comunidades(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM fincasimperator.comunidad;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL fincasimperator.mostrar_comunidades('cur_comunidades');
+
+FETCH ALL FROM cur_comunidades;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM fincasimperator.comunidad;
+```
+
+| id_comunidad | direccion | presidente | ciudad |
+| --- | --- | --- | --- |
+| 1 | Calle Granada 12 | Antonio Pérez | NULL |
+| 2 | Avenida Andalucía 45 | Carmen Ruiz | NULL |
+| 3 | Plaza Mayor 8 | José Martín | NULL |
+| 4 | Calle Sevilla 21 | Laura Gómez | NULL |
+| 5 | Camino del Sol 3 | Pedro López | NULL |
+
+## 3. Procedimiento para buscar los propietarios de una comunidad
+
+Crear un procedimiento llamado `propietarios_comunidad` que reciba el identificador de una comunidad y muestre todos sus propietarios.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE fincasimperator.propietarios_comunidad(
+    IN p_id_comunidad INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM fincasimperator.propietarios
+        WHERE id_comunidad = p_id_comunidad;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan los propietarios de la comunidad cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL fincasimperator.propietarios_comunidad(1, 'cur_propietarios');
+
+FETCH ALL FROM cur_propietarios;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM fincasimperator.propietarios
+WHERE id_comunidad = 1;
+```
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+Las consultas independientes permiten comprobar los resultados de los procedimientos directamente sobre las tablas correspondientes.
+
+# Ejercicio 4. petimperator — Funciones y procedimientos
+
+## 1. Función para duplicar el precio de un trabajo
+
+Crear una función llamada `doble_precio` que reciba el precio de un trabajo y devuelva su valor multiplicado por dos.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION petimperator.doble_precio(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio * 2;
+$$;
+```
+
+### Ejecución de la función
+
+La siguiente consulta muestra la descripción de cada trabajo, su precio original y el precio duplicado calculado mediante la función.
+
+```sql
+SELECT
+    descripcion_trabajo,
+    precio,
+    petimperator.doble_precio(precio) AS precio_doble
+FROM petimperator.pagos;
+```
+
+| descripcion_trabajo | precio | precio_doble |
+| --- | --- | --- |
+| Baño y corte | 25.00 | 50.00 |
+| Vacunación | 40.00 | 80.00 |
+| Consulta veterinaria | 35.00 | 70.00 |
+| Desparasitación | 18.00 | 36.00 |
+
+## 2. Procedimiento para mostrar todas las mascotas
+
+Crear un procedimiento llamado `mostrar_mascotas` que muestre todos los registros de la tabla `mascota`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE petimperator.mostrar_mascotas(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM petimperator.mascota;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL petimperator.mostrar_mascotas('cur_mascotas');
+
+FETCH ALL FROM cur_mascotas;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM petimperator.mascota;
+```
+
+| id_mascota | nombre | animal | raza | id_dueno |
+| --- | --- | --- | --- | --- |
+| 1 | Toby | Perro | Labrador | 1 |
+| 3 | Rocky | Perro | Pastor Alemán | 3 |
+| 4 | Nala | Gato | Persa | 4 |
+| 5 | Coco | Conejo | Belier | 5 |
+| 2 | Luna | Perro | Siamés | 2 |
+
+## 3. Procedimiento para buscar las mascotas de un dueño
+
+Crear un procedimiento llamado `mascotas_dueno` que reciba el identificador de un dueño y muestre todas las mascotas que le pertenecen.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE petimperator.mascotas_dueno(
+    IN p_id_dueno INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM petimperator.mascota
+        WHERE id_dueno = p_id_dueno;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan las mascotas cuyo dueño tiene el identificador `2`.
+
+```sql
+BEGIN;
+
+CALL petimperator.mascotas_dueno(2, 'cur_mascotas_dueno');
+
+FETCH ALL FROM cur_mascotas_dueno;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM petimperator.mascota
+WHERE id_dueno = 2;
+```
+
+| id_mascota | nombre | animal | raza | id_dueno |
+| --- | --- | --- | --- | --- |
+| 2 | Luna | Perro | Siamés | 2 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+Las consultas independientes permiten comprobar directamente los registros devueltos por cada procedimiento.
+
+# Ejercicio 5. asesoriaImperator — Funciones y procedimientos
+
+## 1. Función para aplicar un descuento a un servicio
+
+Crear una función llamada `descuento_servicio` que reciba el precio de un servicio y devuelva su importe con un descuento del 20 %.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION asesoriaimperator.descuento_servicio(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio - (precio * 0.20);
+$$;
+```
+
+### Ejecución de la función
+
+La siguiente consulta muestra la descripción de cada servicio, su precio original y el precio resultante después de aplicar el descuento del 20 %.
+
+```sql
+SELECT
+    descripcion,
+    precio,
+    asesoriaimperator.descuento_servicio(precio) AS precio_descuento
+FROM asesoriaimperator.servicios;
+```
+
+| descripcion | precio | precio_descuento |
+| --- | --- | --- |
+| Declaración de la renta | 60.00 | 48.0000 |
+| Alta de autónomo | 95.00 | 76.0000 |
+| Gestión de nóminas | 120.00 | 96.0000 |
+| Asesoría contable mensual | 150.00 | 120.0000 |
+| Constitución de empresa | 300.00 | 240.0000 |
+
+## 2. Procedimiento para mostrar todos los clientes
+
+Crear un procedimiento llamado `mostrar_clientes_asesoria` que muestre todos los registros de la tabla `clientes`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE asesoriaimperator.mostrar_clientes_asesoria(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM asesoriaimperator.clientes;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL asesoriaimperator.mostrar_clientes_asesoria('cur_clientes_asesoria');
+
+FETCH ALL FROM cur_clientes_asesoria;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM asesoriaimperator.clientes;
+```
+
+| id_cliente | nombre | telefono | email | empresa |
+| --- | --- | --- | --- | --- |
+| 1 | Juan Gómez | 600111222 | juan@gmail.com | NULL |
+| 2 | Laura Pérez | 611222333 | laura@gmail.com | NULL |
+| 3 | Miguel Ruiz | 622333444 | miguel@gmail.com | NULL |
+| 4 | Carmen León | 633444555 | carmen@gmail.com | NULL |
+| 5 | Raúl Torres | 644555666 | raul@gmail.com | NULL |
+
+## 3. Procedimiento para buscar las facturas de un cliente
+
+Crear un procedimiento llamado `facturas_cliente` que reciba el identificador de un cliente y muestre todas las facturas asociadas a él.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE asesoriaimperator.facturas_cliente(
+    IN p_id_cliente INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM asesoriaimperator.facturas
+        WHERE id_cliente = p_id_cliente;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan las facturas del cliente cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL asesoriaimperator.facturas_cliente(1, 'cur_facturas_cliente');
+
+FETCH ALL FROM cur_facturas_cliente;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM asesoriaimperator.facturas
+WHERE id_cliente = 1;
+```
+
+| id_factura | id_cliente | id_servicio | pagado |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | Sí |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+Las consultas independientes permiten comprobar directamente los registros devueltos por cada procedimiento.
+
+# Ejercicio 6. Cine — Funciones y procedimientos
+
+## 1. Función para convertir la duración de una película a horas
+
+Crear una función llamada `duracion_horas` que reciba una duración expresada en minutos y devuelva su equivalente en horas.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION public.duracion_horas(
+    minutos INTEGER
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT minutos / 60.0;
+$$;
+```
+
+### Ejecución de la función
+
+La siguiente consulta muestra el título de cada película, su duración en minutos y su duración aproximada en horas.
+
+```sql
+SELECT
+    titulo,
+    duracion,
+    public.duracion_horas(duracion) AS horas
+FROM public.peliculas;
+```
+
+| titulo | duracion | horas |
+| --- | --- | --- |
+| Titanic | 195 | 3.2500000000000000 |
+| Gladiator | 155 | 2.5833333333333333 |
+| Toy Story | 81 | 1.3500000000000000 |
+| Avatar | 162 | 2.7000000000000000 |
+| Origen | 148 | 2.4666666666666667 |
+
+## 2. Procedimiento para mostrar todas las películas
+
+Crear un procedimiento llamado `mostrar_peliculas` que muestre todos los registros de la tabla `peliculas`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE public.mostrar_peliculas(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM public.peliculas;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL public.mostrar_peliculas('cur_peliculas');
+
+FETCH ALL FROM cur_peliculas;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM public.peliculas;
+```
+
+| id_pelicula | titulo | genero | duracion |
+| --- | --- | --- | --- |
+| 2 | Titanic | Drama | 195 |
+| 3 | Gladiator | Acción | 155 |
+| 4 | Toy Story | Animación | 81 |
+| 5 | Avatar | Fantasía | 162 |
+| 1 | Origen | Acción | 148 |
+
+## 3. Procedimiento para buscar las entradas de un cliente
+
+Crear un procedimiento llamado `entradas_cliente` que reciba el identificador de un cliente y muestre todas las entradas asociadas a él.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE public.entradas_cliente(
+    IN p_id_cliente INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM public.entradas
+        WHERE id_cliente = p_id_cliente;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan las entradas del cliente cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL public.entradas_cliente(1, 'cur_entradas_cliente');
+
+FETCH ALL FROM cur_entradas_cliente;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM public.entradas
+WHERE id_cliente = 1;
+```
+
+| id_entrada | id_cliente | id_pelicula | fecha | asiento |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 3 | 2026-04-10 | A1 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+La función divide los minutos entre `60.0` para obtener un resultado decimal y conservar la parte fraccionaria de las horas.
+
+# Ejercicio 7. Gimnasio — Funciones y procedimientos
+
+## 1. Función para calcular la edad dentro de cinco años
+
+Crear una función llamada `edad_futura` que reciba una edad y devuelva la edad que tendrá esa persona dentro de cinco años.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION gimnasio.edad_futura(
+    edad INTEGER
+)
+RETURNS INTEGER
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT edad + 5;
+$$;
+```
+
+### Ejecución de la función
+
+La siguiente consulta muestra el nombre de cada cliente, su edad actual y la edad que tendrá dentro de cinco años.
+
+```sql
+SELECT
+    nombre,
+    edad,
+    gimnasio.edad_futura(edad) AS edad_en_5_anios
+FROM gimnasio.clientes;
+```
+
+| nombre | edad | edad_en_5_anios |
+| --- | --- | --- |
+| Lucía Romero | 28 | 33 |
+| Pablo Díaz | 41 | 46 |
+| Sara Molina | 23 | 28 |
+| Javier Martín | 37 | 42 |
+| Alberto Sánchez | 30 | 35 |
+
+## 2. Procedimiento para mostrar todas las actividades
+
+Crear un procedimiento llamado `mostrar_actividades` que muestre todos los registros de la tabla `actividades`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE gimnasio.mostrar_actividades(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM gimnasio.actividades;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL gimnasio.mostrar_actividades('cur_actividades');
+
+FETCH ALL FROM cur_actividades;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM gimnasio.actividades;
+```
+
+| id_actividad | nombre | horario | monitor |
+| --- | --- | --- | --- |
+| 1 | Spinning | Lunes 18:00 | NULL |
+| 2 | Yoga | Martes 17:00 | NULL |
+| 3 | Pilates | Miércoles 19:00 | NULL |
+| 4 | Crossfit | Jueves 20:00 | NULL |
+| 5 | Zumba | Viernes 18:30 | NULL |
+
+## 3. Procedimiento para buscar las inscripciones de un cliente
+
+Crear un procedimiento llamado `inscripciones_cliente` que reciba el identificador de un cliente y muestre todas sus inscripciones.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE gimnasio.inscripciones_cliente(
+    IN p_id_cliente INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM gimnasio.inscripciones
+        WHERE id_cliente = p_id_cliente;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan las inscripciones del cliente cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL gimnasio.inscripciones_cliente(1, 'cur_inscripciones_cliente');
+
+FETCH ALL FROM cur_inscripciones_cliente;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM gimnasio.inscripciones
+WHERE id_cliente = 1;
+```
+
+| id_inscripcion | id_cliente | id_actividad | fecha |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | 2026-04-01 |
+
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+La función `edad_futura` suma cinco años a la edad recibida como parámetro.
+
+# Ejercicio 8. Pedidos de comida rápida — Funciones y procedimientos
+
+## 1. Función para calcular el precio con IVA
+
+Crear una función llamada `precio_iva` que reciba el precio de un producto y devuelva su importe con un IVA del 21 %.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION pedidos_comida_rapida.precio_iva(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio * 1.21;
+$$;
+```
+
+### Ejecución de la función
+
+La siguiente consulta muestra el nombre de cada producto, su precio original y el precio resultante después de aplicar el IVA del 21 %.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    pedidos_comida_rapida.precio_iva(precio) AS precio_con_iva
+FROM pedidos_comida_rapida.productos;
+```
+
+| nombre | precio | precio_con_iva |
+| --- | --- | --- |
+| Patatas | 2.50 | 3.0250 |
+| Refresco | 1.80 | 2.1780 |
+| Pizza | 8.90 | 10.7690 |
+| Ensalada | 5.20 | 6.2920 |
+| Hamburguesa | 7.00 | 8.4700 |
+
+## 2. Procedimiento para mostrar todos los pedidos
+
+Crear un procedimiento llamado `mostrar_pedidos` que muestre todos los registros de la tabla `pedidos`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE pedidos_comida_rapida.mostrar_pedidos(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM pedidos_comida_rapida.pedidos;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL pedidos_comida_rapida.mostrar_pedidos('cur_pedidos');
+
+FETCH ALL FROM cur_pedidos;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.pedidos;
+```
+
+| id_pedido | id_cliente | fecha | total |
+| --- | --- | --- | --- |
+| 1 | 1 | 2026-04-10 | 8.30 |
+| 2 | 2 | 2026-04-10 | 11.40 |
+| 4 | 4 | 2026-04-11 | 8.90 |
+| 5 | 5 | 2026-04-12 | 10.80 |
+
+## 3. Procedimiento para buscar los pedidos de un cliente
+
+Crear un procedimiento llamado `pedidos_cliente` que reciba el identificador de un cliente y muestre todos sus pedidos.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE pedidos_comida_rapida.pedidos_cliente(
+    IN p_id_cliente INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM pedidos_comida_rapida.pedidos
+        WHERE id_cliente = p_id_cliente;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan los pedidos del cliente cuyo identificador es `2`.
+
+```sql
+BEGIN;
+
+CALL pedidos_comida_rapida.pedidos_cliente(2, 'cur_pedidos_cliente');
+
+FETCH ALL FROM cur_pedidos_cliente;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.pedidos
+WHERE id_cliente = 2;
+```
+
+| id_pedido | id_cliente | fecha | total |
+| --- | --- | --- | --- |
+| 2 | 2 | 2026-04-10 | 11.40 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros.
+
+Su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+La función `precio_iva` multiplica el precio original por `1.21` para calcular el importe con el IVA del 21 %.
+
+
+# Ejercicio 9. Gestión hotelera — Funciones y procedimientos
+
+## 1. Función para calcular el precio de tres noches
+
+Crear una función llamada `tres_noches` que reciba el precio de una noche y devuelva el coste de tres noches.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION gestion_hotelera.tres_noches(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio * 3;
+$$;
+```
+
+### Ejecución de la función
+
+La consulta muestra el número de habitación, el precio por noche y el coste de tres noches.
+
+```sql
+SELECT
+    numero,
+    precio_noche,
+    gestion_hotelera.tres_noches(precio_noche) AS total_3_noches
+FROM gestion_hotelera.habitaciones;
+```
+
+| numero | precio_noche | total_3_noches |
+| --- | --- | --- |
+| 101 | 55.00 | 165.00 |
+| 201 | 140.00 | 420.00 |
+| 202 | 85.00 | 255.00 |
+| 301 | 120.00 | 360.00 |
+| 102 | 90.00 | 270.00 |
+
+## 2. Procedimiento para mostrar todas las habitaciones
+
+Crear un procedimiento llamado `mostrar_habitaciones` que devuelva todos los registros de la tabla `habitaciones`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE gestion_hotelera.mostrar_habitaciones(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM gestion_hotelera.habitaciones;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL gestion_hotelera.mostrar_habitaciones('cur_habitaciones');
+
+FETCH ALL FROM cur_habitaciones;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM gestion_hotelera.habitaciones;
+```
+
+| id_habitacion | numero | tipo | precio_noche |
+| --- | --- | --- | --- |
+| 1 | 101 | Individual | 55.00 |
+| 3 | 201 | Suite | 140.00 |
+| 4 | 202 | Doble | 85.00 |
+| 5 | 301 | Familiar | 120.00 |
+| 2 | 102 | Doble | 90.00 |
+
+## 3. Procedimiento para buscar las reservas de un cliente
+
+Crear un procedimiento llamado `reservas_cliente` que reciba el identificador de un cliente y devuelva todas sus reservas.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE gestion_hotelera.reservas_cliente(
+    IN p_id_cliente INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM gestion_hotelera.reservas
+        WHERE id_cliente = p_id_cliente;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan las reservas del cliente cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL gestion_hotelera.reservas_cliente(1, 'cur_reservas_cliente');
+
+FETCH ALL FROM cur_reservas_cliente;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM gestion_hotelera.reservas
+WHERE id_cliente = 1;
+```
+
+| id_reserva | id_cliente | id_habitacion | fecha_entrada | fecha_salida |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 2 | 2026-04-20 | 2026-04-23 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros. Por ello, su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+La función `tres_noches` multiplica el precio de una noche por tres para calcular el coste de una estancia de tres noches.
+
+
+# Ejercicio 10. Tienda online — Funciones y procedimientos
+
+## 1. Función para calcular el precio de tres unidades
+
+Crear una función llamada `precio_tres_unidades` que reciba el precio de un producto y devuelva el importe correspondiente a tres unidades.
+
+### Creación de la función
+
+```sql
+CREATE OR REPLACE FUNCTION tienda_online.precio_tres_unidades(
+    precio NUMERIC(10,2)
+)
+RETURNS NUMERIC(10,2)
+LANGUAGE SQL
+IMMUTABLE
+AS $$
+    SELECT precio * 3;
+$$;
+```
+
+### Ejecución de la función
+
+La consulta muestra el nombre de cada producto, su precio unitario y el importe de tres unidades.
+
+```sql
+SELECT
+    nombre,
+    precio,
+    tienda_online.precio_tres_unidades(precio) AS total_3_unidades
+FROM tienda_online.productos;
+```
+
+| nombre | precio | total_3_unidades |
+| --- | --- | --- |
+| Ratón | 18.50 | 55.50 |
+| Teclado | 35.90 | 107.70 |
+| Monitor | 149.99 | 449.97 |
+| Auriculares | 42.00 | 126.00 |
+| Portátil | 800.00 | 2400.00 |
+
+## 2. Procedimiento para mostrar todos los productos
+
+Crear un procedimiento llamado `mostrar_productos_online` que devuelva todos los registros de la tabla `productos`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE tienda_online.mostrar_productos_online(
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM tienda_online.productos;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+```sql
+BEGIN;
+
+CALL tienda_online.mostrar_productos_online('cur_productos');
+
+FETCH ALL FROM cur_productos;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM tienda_online.productos;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 2 | Ratón | 18.50 |
+| 3 | Teclado | 35.90 |
+| 4 | Monitor | 149.99 |
+| 5 | Auriculares | 42.00 |
+| 1 | Portátil | 800.00 |
+
+## 3. Procedimiento para buscar los detalles de un pedido
+
+Crear un procedimiento llamado `detalle_de_pedido` que reciba el identificador de un pedido y devuelva todos los registros asociados a él en la tabla `detalle_pedido`.
+
+### Creación del procedimiento
+
+```sql
+CREATE OR REPLACE PROCEDURE tienda_online.detalle_de_pedido(
+    IN p_id_pedido INTEGER,
+    IN p_cursor REFCURSOR
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    OPEN p_cursor FOR
+        SELECT *
+        FROM tienda_online.detalle_pedido
+        WHERE id_pedido = p_id_pedido;
+END;
+$$;
+```
+
+### Ejecución del procedimiento
+
+En este ejemplo se buscan los detalles del pedido cuyo identificador es `1`.
+
+```sql
+BEGIN;
+
+CALL tienda_online.detalle_de_pedido(1, 'cur_detalle_pedido');
+
+FETCH ALL FROM cur_detalle_pedido;
+
+COMMIT;
+```
+
+### Consulta de resultados
+
+```sql
+SELECT *
+FROM tienda_online.detalle_pedido
+WHERE id_pedido = 1;
+```
+
+| id_detalle | id_pedido | id_producto | cantidad |
+| --- | --- | --- | --- |
+| 1 | 1 | 1 | 1 |
+
+## Consideraciones sobre PostgreSQL
+
+Los procedimientos utilizan parámetros de tipo `REFCURSOR` para devolver conjuntos de registros. Por ello, su ejecución requiere una transacción:
+
+1. `BEGIN`: inicia la transacción.
+2. `CALL`: ejecuta el procedimiento y abre el cursor.
+3. `FETCH ALL`: recupera todas las filas del cursor.
+4. `COMMIT`: finaliza la transacción.
+
+La función `precio_tres_unidades` multiplica el precio unitario por tres para calcular el importe de tres unidades del producto.
 
