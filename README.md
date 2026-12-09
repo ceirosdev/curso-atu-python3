@@ -13,6 +13,7 @@ El código fuente se encuentra en la carpeta `src/` y está organizado por temas
 - **diccionarios**: Ejercicios sobre almacenar parejas clave y valor (`dict()`).
 - **ejercicios_con_docker**: Ejecuciones de contenedores y persistencia en volúmenes.
     - **ejercicios_de_bases_de_datos**: Ejercicios que demuestran aspectos avanzados sobre bases de datos.
+        - **desde_one_drive**: Ejercicios de OneDrive sobre bases de datos.
         - **tecnosoluciones**: Ejercicio ficticio sobre una empresa que brinda servicios informáticos. Se explica la creación de su base de datos y se representan los modelos Entidad Relación en la notación de `Chen`.
     - **postgre_sql_pg_admin**: Conexión a una base de datos por CLI y CRUD con UI (`tkinter`).
     - **python-json-docker**: API PHP que consulta PostgreSQL y devuelve JSON, consumida desde Python (consola y UI `tkinter`). Orquestado con `docker compose`.
