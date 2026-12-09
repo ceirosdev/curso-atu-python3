@@ -3549,3 +3549,679 @@ FROM tienda_online.productos;
 | Teclado | 35.90 | 107.70 |
 | Monitor | 149.99 | 449.97 |
 | Auriculares | 42.00 | 126.00 |
+
+# Modificaciones de datos y estructura
+
+## 1. TiendaPc
+
+### 1. Actualizar un cliente (UPDATE)
+
+**Enunciado:** Modificar el nombre del cliente cuyo identificador es 1, estableciendo el nuevo nombre como «Juan Pérez Modificado».
+
+```sql
+UPDATE tiendapc.clientes
+SET nombre = 'Juan Pérez Modificado'
+WHERE id_cliente = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM tiendapc.clientes
+WHERE id_cliente = 1;
+```
+
+| id_cliente | nombre |
+| --- | --- |
+| 1 | Juan Pérez Modificado |
+
+### 2. Eliminar una venta (DELETE)
+
+**Enunciado:** Eliminar de la tabla `ventas` el registro cuyo identificador de venta es 1.
+
+```sql
+DELETE FROM tiendapc.ventas
+WHERE id_ventas = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM tiendapc.ventas
+WHERE id_ventas = 1;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `telefono` de tipo `VARCHAR(15)` a la tabla `clientes`.
+
+```sql
+ALTER TABLE tiendapc.clientes
+ADD COLUMN telefono VARCHAR(15);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'tiendapc'
+  AND table_name = 'clientes'
+  AND column_name = 'telefono';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| telefono | character varying | 15 |
+
+## 2. Biblioteca
+
+### 1. Actualizar el año de publicación de un libro (UPDATE)
+
+**Enunciado:** Modificar el año de publicación del libro cuyo identificador es 1, estableciendo el año 2000.
+
+```sql
+UPDATE biblioteca.libros
+SET anio_publicacion = 2000
+WHERE id_libro = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM biblioteca.libros
+WHERE id_libro = 1;
+```
+
+| id_libro | titulo | anio_publicacion | id_autor |
+| --- | --- | --- | --- |
+| 1 | Cien años de soledad | 2000 | 1 |
+
+### 2. Eliminar un préstamo (DELETE)
+
+**Enunciado:** Eliminar de la tabla `prestamos` el registro cuyo identificador es 2.
+
+```sql
+DELETE FROM biblioteca.prestamos
+WHERE id_prestamo = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM biblioteca.prestamos
+WHERE id_prestamo = 2;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `edad` de tipo `INTEGER` a la tabla `autores`.
+
+```sql
+ALTER TABLE biblioteca.autores
+ADD COLUMN edad INTEGER;
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type
+FROM information_schema.columns
+WHERE table_schema = 'biblioteca'
+  AND table_name = 'autores'
+  AND column_name = 'edad';
+```
+
+| column_name | data_type |
+| --- | --- |
+| edad | integer |
+
+## 3. fincasImperator
+
+### 1. Actualizar el estado de un pago (UPDATE)
+
+**Enunciado:** Modificar el estado del pago cuyo identificador es 2, estableciendo el valor «Sí» en el campo `pagado`.
+
+```sql
+UPDATE fincasimperator.pagos
+SET pagado = 'Sí'
+WHERE id_pago = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM fincasimperator.pagos
+WHERE id_pago = 2;
+```
+
+| id_pago | id_comunidad | recibo | pagado |
+| --- | --- | --- | --- |
+| 2 | 2 | 65.00 | Sí |
+
+### 2. Eliminar propietarios de una comunidad (DELETE)
+
+**Enunciado:** Eliminar de la tabla `propietarios` todos los registros correspondientes a la comunidad cuyo identificador es 1.
+
+```sql
+DELETE FROM fincasimperator.propietarios
+WHERE id_comunidad = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM fincasimperator.propietarios
+WHERE id_comunidad = 1;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `ciudad` de tipo `VARCHAR(50)` a la tabla `comunidad`.
+
+```sql
+ALTER TABLE fincasimperator.comunidad
+ADD COLUMN ciudad VARCHAR(50);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'fincasimperator'
+  AND table_name = 'comunidad'
+  AND column_name = 'ciudad';
+```
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| ciudad | character varying | 50 |
+
+## 4. petimperator
+
+### 1. Actualizar el tipo de animal de una mascota (UPDATE)
+
+**Enunciado:** Modificar el campo `animal` de la mascota cuyo identificador es 2, estableciendo el valor «Perro».
+
+```sql
+UPDATE petimperator.mascota
+SET animal = 'Perro'
+WHERE id_mascota = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM petimperator.mascota
+WHERE id_mascota = 2;
+```
+
+| id_mascota | nombre | animal | raza | id_dueno |
+| --- | --- | --- | --- | --- |
+| 2 | Luna | Perro | Siamés | 2 |
+
+### 2. Eliminar un pago (DELETE)
+
+**Enunciado:** Eliminar de la tabla `pagos` el registro cuyo identificador es 4.
+
+```sql
+DELETE FROM petimperator.pagos
+WHERE id_pago = 4;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM petimperator.pagos
+WHERE id_pago = 4;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `direccion` de tipo `VARCHAR(100)` a la tabla `dueno`.
+
+```sql
+ALTER TABLE petimperator.dueno
+ADD COLUMN direccion VARCHAR(100);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'petimperator'
+  AND table_name = 'dueno'
+  AND column_name = 'direccion';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| direccion | character varying | 100 |
+
+## 5. asesoriaImperator
+
+### 1. Actualizar el estado de una factura (UPDATE)
+
+**Enunciado:** Modificar el estado de la factura cuyo identificador es 2, estableciendo el valor «Sí» en el campo `pagado`.
+
+```sql
+UPDATE asesoriaimperator.facturas
+SET pagado = 'Sí'
+WHERE id_factura = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM asesoriaimperator.facturas
+WHERE id_factura = 2;
+```
+
+| id_factura | id_cliente | id_servicio | pagado |
+| --- | --- | --- | --- |
+| 2 | 2 | 2 | Sí |
+
+### 2. Eliminar un servicio (DELETE)
+
+**Enunciado:** Eliminar de la tabla `servicios` el registro cuyo identificador es 3.
+
+```sql
+DELETE FROM asesoriaimperator.servicios
+WHERE id_servicio = 3;
+```
+
+**Resultado:** La eliminación no pudo realizarse debido a una restricción de clave foránea (`FOREIGN KEY`). El servicio con `id_servicio = 3` está siendo utilizado por una factura de la tabla `facturas`.
+
+Se mantienen ambos registros para preservar la integridad referencial de la base de datos.
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM asesoriaimperator.servicios
+WHERE id_servicio = 3;
+```
+
+| id_servicio | descripcion | precio |
+| --- | --- | --- |
+| 3 | Gestión de nóminas | 120.00 |
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `empresa` de tipo `VARCHAR(50)` a la tabla `clientes`.
+
+```sql
+ALTER TABLE asesoriaimperator.clientes
+ADD COLUMN empresa VARCHAR(50);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'asesoriaimperator'
+  AND table_name = 'clientes'
+  AND column_name = 'empresa';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| empresa | character varying | 50 |
+
+## 6. Cine
+
+### 1. Actualizar el género de una película (UPDATE)
+
+**Enunciado:** Modificar el género de la película cuyo identificador es 1, estableciendo el valor «Acción».
+
+```sql
+UPDATE public.peliculas
+SET genero = 'Acción'
+WHERE id_pelicula = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM public.peliculas
+WHERE id_pelicula = 1;
+```
+
+| id_pelicula | titulo | genero | duracion |
+| --- | --- | --- | --- |
+| 1 | Origen | Acción | 148 |
+
+### 2. Eliminar una entrada (DELETE)
+
+**Enunciado:** Eliminar de la tabla `entradas` el registro cuyo identificador es 3.
+
+```sql
+DELETE FROM public.entradas
+WHERE id_entrada = 3;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM public.entradas
+WHERE id_entrada = 3;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `telefono` de tipo `VARCHAR(15)` a la tabla `clientes`.
+
+```sql
+ALTER TABLE public.clientes
+ADD COLUMN telefono VARCHAR(15);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'clientes'
+  AND column_name = 'telefono';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| telefono | character varying | 15 |
+
+## 7. Gimnasio
+
+### 1. Actualizar la edad de un cliente (UPDATE)
+
+**Enunciado:** Modificar la edad del cliente cuyo identificador es 1, estableciendo el valor 30.
+
+```sql
+UPDATE gimnasio.clientes
+SET edad = 30
+WHERE id_cliente = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM gimnasio.clientes
+WHERE id_cliente = 1;
+```
+
+| id_cliente | nombre | edad |
+| --- | --- | --- |
+| 1 | Alberto Sánchez | 30 |
+
+### 2. Eliminar una inscripción (DELETE)
+
+**Enunciado:** Eliminar de la tabla `inscripciones` el registro cuyo identificador es 2.
+
+```sql
+DELETE FROM gimnasio.inscripciones
+WHERE id_inscripcion = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM gimnasio.inscripciones
+WHERE id_inscripcion = 2;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `monitor` de tipo `VARCHAR(50)` a la tabla `actividades`.
+
+```sql
+ALTER TABLE gimnasio.actividades
+ADD COLUMN monitor VARCHAR(50);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'gimnasio'
+  AND table_name = 'actividades'
+  AND column_name = 'monitor';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| monitor | character varying | 50 |
+
+## 8. Pedidos de comida rápida
+
+### 1. Actualizar el precio de un producto (UPDATE)
+
+**Enunciado:** Modificar el precio del producto cuyo identificador es 1, estableciendo el valor de 7,00 euros.
+
+```sql
+UPDATE pedidos_comida_rapida.productos
+SET precio = 7.00
+WHERE id_producto = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.productos
+WHERE id_producto = 1;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 1 | Hamburguesa | 7.00 |
+
+### 2. Eliminar un pedido (DELETE)
+
+**Enunciado:** Eliminar de la tabla `pedidos` el registro cuyo identificador es 3.
+
+```sql
+DELETE FROM pedidos_comida_rapida.pedidos
+WHERE id_pedido = 3;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM pedidos_comida_rapida.pedidos
+WHERE id_pedido = 3;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `direccion` de tipo `VARCHAR(100)` a la tabla `clientes`.
+
+```sql
+ALTER TABLE pedidos_comida_rapida.clientes
+ADD COLUMN direccion VARCHAR(100);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'pedidos_comida_rapida'
+  AND table_name = 'clientes'
+  AND column_name = 'direccion';
+```
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| direccion | character varying | 100 |
+
+## 9. Gestión hotelera
+
+### 1. Actualizar el precio de una habitación (UPDATE)
+
+**Enunciado:** Modificar el precio por noche de la habitación cuyo identificador es 2, estableciendo el valor de 90 euros.
+
+```sql
+UPDATE gestion_hotelera.habitaciones
+SET precio_noche = 90
+WHERE id_habitacion = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM gestion_hotelera.habitaciones
+WHERE id_habitacion = 2;
+```
+
+| id_habitacion | numero | tipo | precio_noche |
+| --- | --- | --- | --- |
+| 2 | 102 | Doble | 90.00 |
+
+### 2. Eliminar una reserva (DELETE)
+
+**Enunciado:** Eliminar de la tabla `reservas` el registro cuyo identificador es 1.
+
+```sql
+DELETE FROM gestion_hotelera.reservas
+WHERE id_reserva = 1;
+```
+
+**Resultado:** La eliminación no pudo realizarse debido a una restricción de clave foránea (`FOREIGN KEY`). La reserva con `id_reserva = 1` está siendo referenciada por uno o varios registros de la tabla `consumos`.
+
+PostgreSQL impide eliminar la reserva mientras existan consumos asociados a ella, con el fin de preservar la integridad referencial de la base de datos.
+
+Se conserva la reserva y sus consumos asociados, sin modificar ninguno de estos registros.
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM gestion_hotelera.reservas
+WHERE id_reserva = 1;
+```
+
+| id_reserva | id_cliente | id_habitacion | fecha_entrada | fecha_salida |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 2 | 2026-04-20 | 2026-04-23 |
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `dni` de tipo `VARCHAR(20)` a la tabla `clientes`.
+
+```sql
+ALTER TABLE gestion_hotelera.clientes
+ADD COLUMN dni VARCHAR(20);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'gestion_hotelera'
+  AND table_name = 'clientes'
+  AND column_name = 'dni';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| dni | character varying | 20 |
+
+## 10. Tienda online
+
+### 1. Actualizar el precio de un producto (UPDATE)
+
+**Enunciado:** Modificar el precio del producto cuyo identificador es 1, estableciendo el valor de 800 euros.
+
+```sql
+UPDATE tienda_online.productos
+SET precio = 800
+WHERE id_producto = 1;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM tienda_online.productos
+WHERE id_producto = 1;
+```
+
+| id_producto | nombre | precio |
+| --- | --- | --- |
+| 1 | Portátil | 800.00 |
+
+### 2. Eliminar un detalle de pedido (DELETE)
+
+**Enunciado:** Eliminar de la tabla `detalle_pedido` el registro cuyo identificador es 2.
+
+```sql
+DELETE FROM tienda_online.detalle_pedido
+WHERE id_detalle = 2;
+```
+
+**Comprobación:**
+
+```sql
+SELECT *
+FROM tienda_online.detalle_pedido
+WHERE id_detalle = 2;
+```
+
+Si la eliminación se ha realizado correctamente, la consulta no devolverá registros.
+
+### 3. Añadir una columna (ALTER TABLE)
+
+**Enunciado:** Añadir una columna llamada `descripcion` de tipo `VARCHAR(100)` a la tabla `categorias`.
+
+```sql
+ALTER TABLE tienda_online.categorias
+ADD COLUMN descripcion VARCHAR(100);
+```
+
+**Comprobación:**
+
+```sql
+SELECT column_name, data_type, character_maximum_length
+FROM information_schema.columns
+WHERE table_schema = 'tienda_online'
+  AND table_name = 'categorias'
+  AND column_name = 'descripcion';
+```
+
+| column_name | data_type | character_maximum_length |
+| --- | --- | --- |
+| descripcion | character varying | 100 |
+
+
